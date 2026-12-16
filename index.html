@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio of Rajneesh Chaubey — Software Engineer, App Developer Intern at Atomiqx Technologies, and Full-Stack & AI/LLM builder.">
     <title>Rajneesh Chaubey | Software Engineer & Full-Stack Developer</title>
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -760,8 +761,37 @@
 
         .project-card:hover {
             border-color: var(--border-hover);
-            transform: translateY(-6px);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+            transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+            box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.55), 0 0 26px var(--primary-glow);
+        }
+
+        .project-card.is-tilting {
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.1s ease-out;
+        }
+
+        .project-card.is-filtering-out {
+            opacity: 0 !important;
+            transform: scale(0.95) translateY(8px) !important;
+        }
+
+        .skip-link {
+            position: fixed;
+            top: -48px;
+            left: 16px;
+            background: var(--primary);
+            color: #060a12;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            z-index: 9500;
+            transition: top 0.2s ease;
+        }
+
+        .skip-link:focus {
+            top: 14px;
+            outline: 2px solid #fff;
         }
 
         .project-card:hover::before {
@@ -1637,6 +1667,7 @@
     <canvas id="ambient-sky-canvas" aria-hidden="true"></canvas>
     <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
     <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
 
     <!-- Navbar -->
     <nav aria-label="Primary Navigation">
@@ -1683,6 +1714,7 @@
         </div>
     </div>
 
+    <main id="mainContent">
     <!-- Hero Section -->
     <section class="hero" id="about">
         <div class="hero-content">
@@ -1907,10 +1939,10 @@
         </div>
 
         <div class="project-filters" role="tablist" aria-label="Filter projects">
-            <button class="filter-btn active" data-filter="all">All (5)</button>
-            <button class="filter-btn" data-filter="ai">AI &amp; ML</button>
-            <button class="filter-btn" data-filter="fullstack">Full-Stack</button>
-            <button class="filter-btn" data-filter="dsa">DSA &amp; Security</button>
+            <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-filter="all">All (5)</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="ai">AI &amp; ML</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="fullstack">Full-Stack</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="dsa">DSA &amp; Security</button>
         </div>
 
         <div class="projects-grid">
@@ -2194,6 +2226,7 @@
             </div>
         </div>
     </section>
+    </main>
 
     <!-- Footer -->
     <footer>
@@ -2407,18 +2440,38 @@
             });
         }
 
-        // Interactive Card Spotlight & Scroll Reveal
+        // Interactive Card Spotlight, 3D Tilt & Scroll Reveal
         function initInteractiveCardsAndReveal() {
             const cardSelectors = '.project-card, .experience-card, .skill-group, .metric-card, .timeline-card';
             const cards = document.querySelectorAll(cardSelectors);
+            const canTilt = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+                            !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             cards.forEach((card, idx) => {
                 card.classList.add('spotlight-card', 'reveal-item');
                 card.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
                 card.addEventListener('mousemove', (e) => {
                     const rect = card.getBoundingClientRect();
-                    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-                    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mx', `${x}px`);
+                    card.style.setProperty('--my', `${y}px`);
+
+                    if (canTilt && card.classList.contains('project-card')) {
+                        card.classList.add('is-tilting');
+                        const rx = (((y / rect.height) - 0.5) * -6).toFixed(2);
+                        const ry = (((x / rect.width) - 0.5) * 6).toFixed(2);
+                        card.style.setProperty('--rx', `${rx}deg`);
+                        card.style.setProperty('--ry', `${ry}deg`);
+                    }
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    if (card.classList.contains('project-card')) {
+                        card.classList.remove('is-tilting');
+                        card.style.setProperty('--rx', '0deg');
+                        card.style.setProperty('--ry', '0deg');
+                    }
                 });
             });
 
@@ -2441,24 +2494,47 @@
             }
         }
 
-        // Project Filter Tabs
+        // Smooth Project Filter Tabs
         function initProjectFilters() {
             const filterBtns = document.querySelectorAll('.filter-btn');
             const projectCards = document.querySelectorAll('.project-card');
             if (!filterBtns.length) return;
 
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
             filterBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => b.classList.remove('active'));
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
                     btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
                     const filter = btn.getAttribute('data-filter');
 
                     projectCards.forEach(card => {
                         const cats = (card.getAttribute('data-cat') || '').split(' ');
                         const match = filter === 'all' || cats.includes(filter);
-                        card.classList.toggle('is-hidden', !match);
+
+                        if (reducedMotion) {
+                            card.classList.toggle('is-hidden', !match);
+                            card.classList.toggle('is-visible', match);
+                            return;
+                        }
+
                         if (match) {
-                            card.classList.add('is-visible');
+                            card.classList.remove('is-hidden', 'is-filtering-out');
+                            requestAnimationFrame(() => {
+                                card.classList.add('is-visible');
+                            });
+                        } else if (!card.classList.contains('is-hidden')) {
+                            card.classList.add('is-filtering-out');
+                            setTimeout(() => {
+                                if (card.classList.contains('is-filtering-out')) {
+                                    card.classList.add('is-hidden');
+                                    card.classList.remove('is-filtering-out');
+                                }
+                            }, 220);
                         }
                     });
                 });
