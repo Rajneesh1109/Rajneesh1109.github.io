@@ -100,11 +100,44 @@
             text-decoration: none;
             font-size: 14px;
             font-weight: 600;
+            position: relative;
+            padding-bottom: 4px;
             transition: 0.3s;
         }
 
-        .nav-links a:hover {
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
             color: var(--primary);
+        }
+
+        .nav-links a.active::after,
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .top-scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2.5px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), #f472b6);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            z-index: 1002;
+            pointer-events: none;
+            transition: width 0.08s linear;
         }
 
         .nav-btn {
@@ -876,10 +909,99 @@
             position: relative;
             z-index: 1;
         }
+
+        /* Interactive Card Spotlight & Scroll Reveal */
+        .spotlight-card {
+            position: relative;
+        }
+
+        .spotlight-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                360px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(56, 189, 248, 0.11),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .spotlight-card:hover::after {
+            opacity: 1;
+        }
+
+        .spotlight-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-item {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        /* Project Filter Bar */
+        .project-filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: -24px auto 38px;
+        }
+
+        .filter-btn {
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
+        }
+
+        .project-card.is-hidden {
+            display: none;
+        }
     </style>
 </head>
 <body>
 
+    <div class="top-scroll-progress" id="topScrollProgress" aria-hidden="true"></div>
     <canvas id="ambient-sky-canvas" aria-hidden="true"></canvas>
 
     <!-- Navbar -->
@@ -927,7 +1049,7 @@
             <!-- Fast Metrics -->
             <div class="metrics-ribbon">
                 <div class="metric-card">
-                    <div class="metric-val">100+</div>
+                    <div class="metric-val" id="leetcodeCount" data-target="100">100+</div>
                     <div class="metric-label">LeetCode Problems Solved</div>
                 </div>
                 <div class="metric-card">
@@ -1086,9 +1208,16 @@
             <h2 class="section-title">Key Projects</h2>
         </div>
 
+        <div class="project-filters" role="tablist" aria-label="Filter projects">
+            <button class="filter-btn active" data-filter="all">All (5)</button>
+            <button class="filter-btn" data-filter="ai">AI &amp; ML</button>
+            <button class="filter-btn" data-filter="fullstack">Full-Stack</button>
+            <button class="filter-btn" data-filter="dsa">DSA &amp; Security</button>
+        </div>
+
         <div class="projects-grid">
             <!-- Project 1: Smart Farming AI -->
-            <div class="project-card">
+            <div class="project-card" data-cat="ai fullstack">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">Multimodal AI &amp; Patent</span>
@@ -1115,7 +1244,7 @@
             </div>
 
             <!-- Project 2: LegalEase India -->
-            <div class="project-card">
+            <div class="project-card" data-cat="ai fullstack">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">GenAI &amp; Full-Stack</span>
@@ -1142,7 +1271,7 @@
             </div>
 
             <!-- Project 3: BookBrief -->
-            <div class="project-card">
+            <div class="project-card" data-cat="fullstack">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">Web Application</span>
@@ -1166,8 +1295,8 @@
                 </div>
             </div>
 
-            <!-- Project 2: AuthX -->
-            <div class="project-card">
+            <!-- Project 4: AuthX -->
+            <div class="project-card" data-cat="fullstack dsa">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">Security & Backend</span>
@@ -1191,8 +1320,8 @@
                 </div>
             </div>
 
-            <!-- Project 3: LeetCode Solutions Automation -->
-            <div class="project-card">
+            <!-- Project 5: LeetCode Solutions Automation -->
+            <div class="project-card" data-cat="dsa">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">Algorithms & Automation</span>
@@ -1470,32 +1599,68 @@
             setTimeout(type, typeSpeed);
         }
 
-        // Scroll-following Pink Panther logic
+        // Scroll-following & Section-Aware Pink Panther logic
         const ppRail = document.getElementById('pinkPantherRail');
         const ppWalker = document.getElementById('pinkPantherWalker');
         const ppProgress = document.getElementById('pinkPantherProgress');
         const ppBubble = document.getElementById('ppBubble');
+        const topScrollProgress = document.getElementById('topScrollProgress');
+        const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+        const trackedSections = ['about', 'skills', 'experience', 'projects', 'journey', 'stats', 'contact']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+        const sectionMessages = {
+            about: 'Scroll down! ↓',
+            skills: 'Tech Stack 💻',
+            experience: 'Atomiqx Intern 📱',
+            projects: 'AI & Web Builds 🚀',
+            journey: 'ABES & Certs 🎓',
+            stats: 'Live GitHub ⚡',
+            contact: "Let's Connect! 👋"
+        };
         let ppScrollTimer = null;
 
-        function updatePinkPanther() {
-            if (!ppRail || !ppWalker) return;
+        function getActiveSectionId() {
+            const triggerY = window.scrollY + window.innerHeight * 0.35;
+            let activeId = 'about';
+            for (const sec of trackedSections) {
+                if (sec.offsetTop <= triggerY) {
+                    activeId = sec.id;
+                }
+            }
+            return activeId;
+        }
+
+        function updateScrollUI() {
             const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
             const progress = maxScroll > 0 ? Math.min(Math.max(window.scrollY / maxScroll, 0), 1) : 0;
-            const travelHeight = Math.max(ppRail.clientHeight - ppWalker.clientHeight, 0);
+            const pct = Math.round(progress * 100);
 
-            ppWalker.style.transform = `translateY(${progress * travelHeight}px)`;
-            if (ppProgress) {
-                ppProgress.style.height = `${progress * 100}%`;
+            if (topScrollProgress) {
+                topScrollProgress.style.width = `${progress * 100}%`;
             }
 
-            if (ppBubble) {
-                const pct = Math.round(progress * 100);
-                ppBubble.textContent = progress > 0.12 ? `Top ↑ (${pct}%)` : `Scroll down! ↓`;
+            const activeId = getActiveSectionId();
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href') || '';
+                link.classList.toggle('active', href === `#${activeId}`);
+            });
+
+            if (ppRail && ppWalker) {
+                const travelHeight = Math.max(ppRail.clientHeight - ppWalker.clientHeight, 0);
+                ppWalker.style.transform = `translateY(${progress * travelHeight}px)`;
+                if (ppProgress) {
+                    ppProgress.style.height = `${progress * 100}%`;
+                }
+                if (ppBubble) {
+                    const label = sectionMessages[activeId] || 'Explore!';
+                    ppBubble.textContent = progress > 0.12 ? `${label} • Top ↑ (${pct}%)` : label;
+                }
             }
         }
 
         window.addEventListener('scroll', () => {
-            updatePinkPanther();
+            updateScrollUI();
             if (ppWalker) {
                 ppWalker.classList.add('is-scrolling');
                 clearTimeout(ppScrollTimer);
@@ -1505,7 +1670,7 @@
             }
         }, { passive: true });
 
-        window.addEventListener('resize', updatePinkPanther);
+        window.addEventListener('resize', updateScrollUI);
 
         if (ppWalker) {
             ppWalker.addEventListener('click', () => {
@@ -1520,12 +1685,90 @@
             });
         }
 
+        // Interactive Card Spotlight & Scroll Reveal
+        function initInteractiveCardsAndReveal() {
+            const cardSelectors = '.project-card, .experience-card, .skill-group, .metric-card, .timeline-card';
+            const cards = document.querySelectorAll(cardSelectors);
+
+            cards.forEach((card, idx) => {
+                card.classList.add('spotlight-card', 'reveal-item');
+                card.style.transitionDelay = `${Math.min((idx % 4) * 70, 210)}ms`;
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                });
+            });
+
+            const revealTargets = document.querySelectorAll('.reveal-item, .stats-section-box, .contact-box');
+            document.querySelectorAll('.stats-section-box, .contact-box').forEach(el => el.classList.add('reveal-item'));
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+                revealTargets.forEach(el => observer.observe(el));
+            } else {
+                revealTargets.forEach(el => el.classList.add('is-visible'));
+            }
+        }
+
+        // Project Filter Tabs
+        function initProjectFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const projectCards = document.querySelectorAll('.project-card');
+            if (!filterBtns.length) return;
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.getAttribute('data-filter');
+
+                    projectCards.forEach(card => {
+                        const cats = (card.getAttribute('data-cat') || '').split(' ');
+                        const match = filter === 'all' || cats.includes(filter);
+                        card.classList.toggle('is-hidden', !match);
+                        if (match) {
+                            card.classList.add('is-visible');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Count-up animation for hero metric
+        function initMetricCountUp() {
+            const el = document.getElementById('leetcodeCount');
+            if (!el) return;
+            const target = parseInt(el.getAttribute('data-target') || '100', 10);
+            const duration = 1100;
+            const start = performance.now();
+
+            function step(now) {
+                const t = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = `${Math.round(eased * target)}+`;
+                if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             type();
-            updatePinkPanther();
+            updateScrollUI();
+            initInteractiveCardsAndReveal();
+            initProjectFilters();
+            initMetricCountUp();
         });
 
-        // Subtle Falling Comets & Twinkling Stars Background
+        // Upgraded Dynamic Cosmic Sky: Drifting Nebula, Cursor Constellations & Falling Comets
         (function initAmbientSky() {
             const canvas = document.getElementById('ambient-sky-canvas');
             if (!canvas) return;
@@ -1538,14 +1781,23 @@
             let dpr = 1;
             let animId = null;
 
+            const pointer = { x: -9999, y: -9999, active: false };
+
             const colors = [
                 '56, 189, 248',   // cyan (--primary)
                 '129, 140, 248',  // indigo (--secondary)
                 '244, 114, 182'   // subtle pink accent
             ];
 
+            const nebulas = [
+                { rx: 0.2, ry: 0.25, radius: 340, rgb: '56, 189, 248', alpha: 0.045, speedX: 0.00018, speedY: 0.00013, phase: 0.4 },
+                { rx: 0.78, ry: 0.55, radius: 380, rgb: '129, 140, 248', alpha: 0.05, speedX: 0.00014, speedY: 0.00019, phase: 2.1 },
+                { rx: 0.48, ry: 0.82, radius: 300, rgb: '244, 114, 182', alpha: 0.032, speedX: 0.00016, speedY: 0.00012, phase: 4.3 }
+            ];
+
             const stars = [];
             const comets = [];
+            const sparks = [];
             let nextCometAt = 0;
 
             function resize() {
@@ -1557,61 +1809,127 @@
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
                 stars.length = 0;
-                const starCount = Math.min(55, Math.max(25, Math.floor((width * height) / 28000)));
+                const starCount = Math.min(72, Math.max(32, Math.floor((width * height) / 22000)));
                 for (let i = 0; i < starCount; i++) {
                     stars.push({
                         x: Math.random() * width,
                         y: Math.random() * height,
-                        r: 0.6 + Math.random() * 1.1,
-                        baseAlpha: 0.08 + Math.random() * 0.22,
+                        r: 0.7 + Math.random() * 1.25,
+                        depth: 0.15 + Math.random() * 0.5,
+                        baseAlpha: 0.09 + Math.random() * 0.24,
                         phase: Math.random() * Math.PI * 2,
-                        speed: 0.008 + Math.random() * 0.015
+                        speed: 0.008 + Math.random() * 0.016,
+                        vx: (Math.random() - 0.5) * 0.08,
+                        vy: (Math.random() - 0.5) * 0.08
                     });
                 }
             }
 
-            function spawnComet() {
-                const fromTop = Math.random() < 0.72;
-                const x = fromTop ? Math.random() * width * 1.15 : width + 30;
-                const y = fromTop ? -30 : Math.random() * height * 0.45;
-                const speed = 2.6 + Math.random() * 2.2;
-                const angle = Math.PI * (0.64 + Math.random() * 0.1); // gentle diagonal fall (down-left)
+            function spawnComet(customX, customY) {
+                const fromTop = customX === undefined ? Math.random() < 0.72 : true;
+                const x = customX !== undefined ? customX : (fromTop ? Math.random() * width * 1.15 : width + 30);
+                const y = customY !== undefined ? customY : (fromTop ? -30 : Math.random() * height * 0.45);
+                const speed = 3.0 + Math.random() * 2.4;
+                const angle = Math.PI * (0.64 + Math.random() * 0.1);
                 comets.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
-                    len: 75 + Math.random() * 85,
-                    alpha: 0.16 + Math.random() * 0.18,
-                    size: 1.2 + Math.random() * 0.9,
+                    len: 90 + Math.random() * 95,
+                    alpha: 0.2 + Math.random() * 0.2,
+                    size: 1.3 + Math.random() * 1.0,
                     rgb: colors[Math.floor(Math.random() * colors.length)]
                 });
             }
 
             function render(now) {
                 ctx.clearRect(0, 0, width, height);
+                const scrollOffset = window.scrollY || 0;
 
-                // Twinkling soft stars
-                for (let i = 0; i < stars.length; i++) {
-                    const s = stars[i];
-                    s.phase += s.speed;
-                    const a = s.baseAlpha * (0.65 + 0.35 * Math.sin(s.phase));
+                // 1. Soft Drifting Nebula Light Clouds (ultra-low opacity)
+                for (let i = 0; i < nebulas.length; i++) {
+                    const n = nebulas[i];
+                    const cx = width * n.rx + Math.sin(now * n.speedX + n.phase) * 70;
+                    const cy = height * n.ry + Math.cos(now * n.speedY + n.phase) * 55;
+                    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, n.radius);
+                    grad.addColorStop(0, `rgba(${n.rgb}, ${n.alpha})`);
+                    grad.addColorStop(1, `rgba(${n.rgb}, 0)`);
+                    ctx.fillStyle = grad;
                     ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+                    ctx.arc(cx, cy, n.radius, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
+                // 2. Soft Cursor Spotlight Aura
+                if (pointer.active && !reducedMotion) {
+                    const aura = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 190);
+                    aura.addColorStop(0, 'rgba(56, 189, 248, 0.055)');
+                    aura.addColorStop(0.5, 'rgba(129, 140, 248, 0.025)');
+                    aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = aura;
+                    ctx.beginPath();
+                    ctx.arc(pointer.x, pointer.y, 190, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 3. Parallax Twinkling Stars + Subtle Cursor Constellation Lines
+                const renderedStars = [];
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    if (!reducedMotion) {
+                        s.x = (s.x + s.vx + width) % width;
+                        s.y = (s.y + s.vy + height) % height;
+                    }
+                    s.phase += s.speed;
+                    const drawY = ((s.y - scrollOffset * s.depth * 0.08) % height + height) % height;
+                    const a = s.baseAlpha * (0.65 + 0.35 * Math.sin(s.phase));
+
+                    ctx.beginPath();
+                    ctx.arc(s.x, drawY, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+                    ctx.fill();
+
+                    renderedStars.push({ x: s.x, y: drawY, r: s.r });
+
+                    if (pointer.active && !reducedMotion) {
+                        const dx = pointer.x - s.x;
+                        const dy = pointer.y - drawY;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < 135) {
+                            const lineAlpha = (1 - dist / 135) * 0.14;
+                            ctx.beginPath();
+                            ctx.moveTo(s.x, drawY);
+                            ctx.lineTo(pointer.x, pointer.y);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${lineAlpha.toFixed(3)})`;
+                            ctx.lineWidth = 0.7;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
                 if (!reducedMotion) {
-                    if (now > nextCometAt && comets.length < 3) {
+                    if (now > nextCometAt && comets.length < 4) {
                         spawnComet();
-                        nextCometAt = now + 1100 + Math.random() * 1700;
+                        nextCometAt = now + 900 + Math.random() * 1400;
                     }
 
+                    // 4. Falling Comets + Micro Dust Sparks
                     for (let i = comets.length - 1; i >= 0; i--) {
                         const c = comets[i];
                         c.x += c.vx;
                         c.y += c.vy;
+
+                        if (Math.random() < 0.38 && sparks.length < 45) {
+                            sparks.push({
+                                x: c.x + (Math.random() - 0.5) * 4,
+                                y: c.y + (Math.random() - 0.5) * 4,
+                                vx: -c.vx * 0.12 + (Math.random() - 0.5) * 0.3,
+                                vy: -c.vy * 0.12 + (Math.random() - 0.5) * 0.3,
+                                life: 1,
+                                rgb: c.rgb
+                            });
+                        }
 
                         const mag = Math.hypot(c.vx, c.vy) || 1;
                         const tailX = c.x - (c.vx / mag) * c.len;
@@ -1630,10 +1948,14 @@
                         ctx.lineCap = 'round';
                         ctx.stroke();
 
-                        // Soft glowing comet head
+                        // Soft glowing halo around comet head
+                        const headGlow = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.size * 5.5);
+                        headGlow.addColorStop(0, `rgba(248, 250, 252, ${(c.alpha * 1.1).toFixed(3)})`);
+                        headGlow.addColorStop(0.35, `rgba(${c.rgb}, ${(c.alpha * 0.45).toFixed(3)})`);
+                        headGlow.addColorStop(1, `rgba(${c.rgb}, 0)`);
+                        ctx.fillStyle = headGlow;
                         ctx.beginPath();
-                        ctx.arc(c.x, c.y, c.size * 1.15, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(248, 250, 252, ${(c.alpha * 1.15).toFixed(3)})`;
+                        ctx.arc(c.x, c.y, c.size * 5.5, 0, Math.PI * 2);
                         ctx.fill();
 
                         if (c.x < -c.len - 40 || c.y > height + c.len + 40) {
@@ -1641,9 +1963,42 @@
                         }
                     }
 
+                    for (let i = sparks.length - 1; i >= 0; i--) {
+                        const sp = sparks[i];
+                        sp.x += sp.vx;
+                        sp.y += sp.vy;
+                        sp.life -= 0.032;
+                        if (sp.life <= 0) {
+                            sparks.splice(i, 1);
+                            continue;
+                        }
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, 0.9, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(${sp.rgb}, ${(sp.life * 0.25).toFixed(3)})`;
+                        ctx.fill();
+                    }
+
                     animId = requestAnimationFrame(render);
                 }
             }
+
+            window.addEventListener('mousemove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.active = true;
+            }, { passive: true });
+
+            window.addEventListener('mouseleave', () => {
+                pointer.active = false;
+            });
+
+            document.addEventListener('click', (e) => {
+                if (reducedMotion) return;
+                if (e.target.closest('a, button, .pink-panther-walker, .project-card, .experience-card, .skill-group')) return;
+                if (comets.length < 6) {
+                    spawnComet(e.clientX + 40, e.clientY - 40);
+                }
+            });
 
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) {
