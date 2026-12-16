@@ -517,6 +517,85 @@
             color: var(--primary);
         }
 
+        /* Professional Experience Section */
+        .experience-list {
+            max-width: 920px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .experience-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.35s ease;
+        }
+
+        .experience-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+        }
+
+        .experience-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.55);
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .experience-role {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .experience-company {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .experience-location {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .experience-duration {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
         /* Education & Certifications Timeline */
         .timeline-grid {
             display: grid;
@@ -683,6 +762,7 @@
         <ul class="nav-links">
             <li><a href="#about">About</a></li>
             <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Experience</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#journey">Education</a></li>
             <li><a href="#stats">Coding Stats</a></li>
@@ -800,6 +880,42 @@
                     <span class="skill-pill"><i class="fas fa-paper-plane"></i> Postman</span>
                     <span class="skill-pill"><i class="fab fa-python"></i> Python (Data Science)</span>
                     <span class="skill-pill"><i class="fas fa-diagram-project"></i> Cisco Packet Tracer</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Professional Experience Section -->
+    <section class="section" id="experience">
+        <div class="section-header">
+            <div class="section-tag">Work History</div>
+            <h2 class="section-title">Professional Experience</h2>
+        </div>
+
+        <div class="experience-list">
+            <div class="experience-card">
+                <div class="experience-header">
+                    <div>
+                        <h3 class="experience-role">App Developer Intern</h3>
+                        <div class="experience-company">
+                            <span><i class="fas fa-building"></i> Atomiqx Technologies</span>
+                            <span class="experience-location"><i class="fas fa-map-marker-alt"></i> Solan, Himachal Pradesh</span>
+                        </div>
+                    </div>
+                    <span class="experience-duration">May 2026 — Present</span>
+                </div>
+
+                <ul class="project-desc-bullets" style="margin-bottom: 18px;">
+                    <li>Developing, testing, and deploying mobile applications end-to-end, including publishing builds to the Google Play Store and Apple App Store under the company's developer accounts.</li>
+                    <li>Collaborating directly with the company on app architecture, feature development, and QA before release.</li>
+                </ul>
+
+                <div class="project-tech-tags" style="margin-bottom: 0;">
+                    <span class="tech-badge">Mobile App Development</span>
+                    <span class="tech-badge">Google Play Store</span>
+                    <span class="tech-badge">Apple App Store</span>
+                    <span class="tech-badge">App Architecture</span>
+                    <span class="tech-badge">QA &amp; Release</span>
                 </div>
             </div>
         </div>
