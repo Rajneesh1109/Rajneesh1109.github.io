@@ -1133,9 +1133,141 @@
         .project-card.is-hidden {
             display: none;
         }
+
+        /* Terminal Boot-Sequence Loader */
+        .boot-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 9000;
+            background: #060a12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .boot-loader.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .boot-window {
+            width: 100%;
+            max-width: 540px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(56, 189, 248, 0.12);
+        }
+
+        .boot-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(30, 41, 59, 0.8);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .boot-dots {
+            display: inline-flex;
+            gap: 7px;
+        }
+
+        .boot-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .boot-skip {
+            background: transparent;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #94a3b8;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .boot-skip:hover,
+        .boot-skip:focus-visible {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            outline: none;
+        }
+
+        .boot-body {
+            padding: 20px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.75;
+            color: #e2e8f0;
+            min-height: 168px;
+        }
+
+        .boot-line {
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .boot-line.is-shown {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .boot-ok {
+            color: #22c55e;
+            font-weight: 700;
+        }
+
+        .boot-accent {
+            color: #38bdf8;
+        }
+
+        .boot-progress-track {
+            height: 3px;
+            width: 100%;
+            background: rgba(148, 163, 184, 0.15);
+        }
+
+        .boot-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
+            transition: width 0.25s ease;
+        }
     </style>
 </head>
 <body>
+
+    <div class="boot-loader" id="bootLoader" role="status" aria-live="polite" aria-label="Loading portfolio">
+        <div class="boot-window">
+            <div class="boot-header">
+                <div class="boot-dots" aria-hidden="true">
+                    <span style="background: #ef4444;"></span>
+                    <span style="background: #f59e0b;"></span>
+                    <span style="background: #22c55e;"></span>
+                </div>
+                <span>rajneesh@portfolio ~ boot</span>
+                <button class="boot-skip" id="bootSkipBtn" type="button" aria-label="Skip boot sequence">Skip ↵</button>
+            </div>
+            <div class="boot-body" id="bootLines"></div>
+            <div class="boot-progress-track">
+                <div class="boot-progress-bar" id="bootProgressBar"></div>
+            </div>
+        </div>
+    </div>
 
     <div class="top-scroll-progress" id="topScrollProgress" aria-hidden="true"></div>
     <div class="bg-grid-overlay" aria-hidden="true"></div>
@@ -1994,8 +2126,66 @@
             requestAnimationFrame(animateRing);
         }
 
+        // Boot-sequence terminal loader (~1.8s)
+        function initBootLoader() {
+            const loader = document.getElementById('bootLoader');
+            const linesEl = document.getElementById('bootLines');
+            const barEl = document.getElementById('bootProgressBar');
+            const skipBtn = document.getElementById('bootSkipBtn');
+            if (!loader || !linesEl) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let dismissed = false;
+
+            function finishBoot() {
+                if (dismissed) return;
+                dismissed = true;
+                if (barEl) barEl.style.width = '100%';
+                loader.classList.add('is-done');
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 420);
+            }
+
+            if (reducedMotion) {
+                finishBoot();
+                return;
+            }
+
+            const steps = [
+                { delay: 80, pct: 25, html: '<span class="boot-accent">&gt;</span> Initializing portfolio kernel... <span class="boot-ok">[OK]</span>' },
+                { delay: 420, pct: 50, html: '<span class="boot-accent">&gt;</span> Loading profile: Rajneesh Chaubey (IT\'27)... <span class="boot-ok">[OK]</span>' },
+                { delay: 820, pct: 78, html: '<span class="boot-accent">&gt;</span> Loading projects, experience &amp; AI pipeline... <span class="boot-ok">[OK]</span>' },
+                { delay: 1240, pct: 100, html: '<span class="boot-accent">&gt;</span> Ready. Launching interactive workspace...' }
+            ];
+
+            steps.forEach((step) => {
+                setTimeout(() => {
+                    if (dismissed) return;
+                    const div = document.createElement('div');
+                    div.className = 'boot-line';
+                    div.innerHTML = step.html;
+                    linesEl.appendChild(div);
+                    requestAnimationFrame(() => div.classList.add('is-shown'));
+                    if (barEl) barEl.style.width = `${step.pct}%`;
+                }, step.delay);
+            });
+
+            setTimeout(finishBoot, 1780);
+
+            if (skipBtn) {
+                skipBtn.addEventListener('click', finishBoot);
+            }
+            document.addEventListener('keydown', (e) => {
+                if (!dismissed && (e.key === 'Escape' || e.key === 'Enter')) {
+                    finishBoot();
+                }
+            }, { once: true });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initThemeToggle();
+            initBootLoader();
             initCustomCursor();
             type();
             updateScrollUI();
