@@ -14,18 +14,47 @@
         :root {
             --bg-body: #090d16;
             --bg-surface: #0f172a;
-            --bg-card: rgba(30, 41, 59, 0.7);
-            --bg-card-hover: rgba(51, 65, 85, 0.85);
+            --bg-card: rgba(30, 41, 59, 0.72);
+            --bg-card-hover: rgba(51, 65, 85, 0.88);
+            --bg-nav: rgba(9, 13, 22, 0.85);
+            --bg-pill: rgba(15, 23, 42, 0.82);
+            --bg-btn-outline: rgba(30, 41, 59, 0.6);
+            --bg-contact: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            --bg-terminal: rgba(9, 13, 22, 0.94);
+            --heading-color: #ffffff;
             --primary: #38bdf8;
             --primary-glow: rgba(56, 189, 248, 0.25);
             --secondary: #818cf8;
             --accent: #f59e0b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border: rgba(148, 163, 184, 0.15);
+            --border: rgba(148, 163, 184, 0.16);
             --border-hover: rgba(56, 189, 248, 0.5);
+            --grid-line: rgba(56, 189, 248, 0.045);
             --font-main: 'Plus Jakarta Sans', system-ui, sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --bg-card-hover: rgba(241, 245, 249, 0.96);
+            --bg-nav: rgba(248, 250, 252, 0.88);
+            --bg-pill: rgba(241, 245, 249, 0.95);
+            --bg-btn-outline: rgba(255, 255, 255, 0.88);
+            --bg-contact: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.98) 100%);
+            --bg-terminal: #0f172a;
+            --heading-color: #0f172a;
+            --primary: #0284c7;
+            --primary-glow: rgba(2, 132, 199, 0.22);
+            --secondary: #6366f1;
+            --accent: #d97706;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: rgba(15, 23, 42, 0.12);
+            --border-hover: rgba(2, 132, 199, 0.5);
+            --grid-line: rgba(2, 132, 199, 0.065);
         }
 
         * {
@@ -53,7 +82,7 @@
             top: 0;
             left: 0;
             width: 100%;
-            background: rgba(9, 13, 22, 0.85);
+            background: var(--bg-nav);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
@@ -62,6 +91,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .nav-brand {
@@ -69,7 +99,7 @@
             font-weight: 800;
             letter-spacing: -0.5px;
             text-decoration: none;
-            color: #fff;
+            color: var(--heading-color);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -138,6 +168,37 @@
             z-index: 1002;
             pointer-events: none;
             transition: width 0.08s linear;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-icon-btn {
+            background: var(--bg-btn-outline);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            height: 36px;
+            min-width: 36px;
+            padding: 0 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .nav-icon-btn:hover,
+        .nav-icon-btn:focus-visible {
+            border-color: var(--primary);
+            color: var(--primary);
+            outline: none;
         }
 
         .nav-btn {
@@ -262,7 +323,7 @@
         }
 
         .btn-outline {
-            background: rgba(30, 41, 59, 0.6);
+            background: var(--bg-btn-outline);
             color: var(--text-main);
             border: 1px solid var(--border);
             padding: 13px 28px;
@@ -393,7 +454,7 @@
         .skill-group-title {
             font-size: 18px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--heading-color);
         }
 
         .skill-pill-list {
@@ -403,9 +464,9 @@
         }
 
         .skill-pill {
-            background: rgba(15, 23, 42, 0.8);
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            color: #e2e8f0;
+            background: var(--bg-pill);
+            border: 1px solid var(--border);
+            color: var(--text-main);
             padding: 7px 14px;
             border-radius: 8px;
             font-size: 13px;
@@ -484,7 +545,7 @@
         .project-title {
             font-size: 22px;
             font-weight: 800;
-            color: #ffffff;
+            color: var(--heading-color);
             margin-bottom: 12px;
         }
 
@@ -539,7 +600,7 @@
             font-size: 13px;
             font-weight: 700;
             text-decoration: none;
-            color: #ffffff;
+            color: var(--heading-color);
             display: inline-flex;
             align-items: center;
             gap: 7px;
@@ -597,7 +658,7 @@
         .experience-role {
             font-size: 22px;
             font-weight: 800;
-            color: #ffffff;
+            color: var(--heading-color);
             margin-bottom: 6px;
         }
 
@@ -643,7 +704,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #fff;
+            color: var(--heading-color);
         }
 
         .timeline-card {
@@ -672,7 +733,7 @@
         .timeline-heading {
             font-size: 17px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--heading-color);
             margin-bottom: 4px;
         }
 
@@ -706,7 +767,7 @@
 
         /* Contact & Footer */
         .contact-box {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            background: var(--bg-contact);
             border: 1px solid var(--border);
             border-radius: 24px;
             padding: 50px 30px;
@@ -735,9 +796,9 @@
         }
 
         .contact-pill {
-            background: rgba(15, 23, 42, 0.9);
+            background: var(--bg-pill);
             border: 1px solid var(--border);
-            color: #fff;
+            color: var(--heading-color);
             padding: 12px 24px;
             border-radius: 50px;
             font-weight: 600;
@@ -780,6 +841,81 @@
             }
             .hero {
                 padding-top: 100px;
+            }
+        }
+
+        /* Subtle Animated Cyber-Grid Overlay */
+        .bg-grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+            animation: grid-drift 28s linear infinite;
+        }
+
+        @keyframes grid-drift {
+            0% { background-position: 0 0; }
+            100% { background-position: 56px 56px; }
+        }
+
+        /* Custom Desktop Cursor (disabled on touch devices & reduced motion) */
+        .cursor-dot,
+        .cursor-ring {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            border-radius: 50%;
+            transform: translate3d(-100px, -100px, 0);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .cursor-dot,
+            .cursor-ring {
+                display: block;
+            }
+            .cursor-dot {
+                width: 6px;
+                height: 6px;
+                margin-left: -3px;
+                margin-top: -3px;
+                background: var(--primary);
+                box-shadow: 0 0 10px var(--primary-glow);
+                transition: opacity 0.2s ease, transform 0.08s ease;
+            }
+            .cursor-ring {
+                width: 30px;
+                height: 30px;
+                margin-left: -15px;
+                margin-top: -15px;
+                border: 1.5px solid rgba(56, 189, 248, 0.45);
+                transition: width 0.2s ease, height 0.2s ease, margin 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+            }
+            .cursor-ring.is-hovering {
+                width: 44px;
+                height: 44px;
+                margin-left: -22px;
+                margin-top: -22px;
+                border-color: var(--primary);
+                background: rgba(56, 189, 248, 0.08);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bg-grid-overlay {
+                animation: none;
+            }
+            .cursor-dot,
+            .cursor-ring {
+                display: none !important;
             }
         }
 
@@ -969,7 +1105,7 @@
         }
 
         .filter-btn {
-            background: rgba(30, 41, 59, 0.72);
+            background: var(--bg-card);
             border: 1px solid var(--border);
             color: var(--text-muted);
             font-family: var(--font-mono);
@@ -983,7 +1119,7 @@
 
         .filter-btn:hover {
             border-color: var(--primary);
-            color: #fff;
+            color: var(--heading-color);
             transform: translateY(-2px);
         }
 
@@ -1002,10 +1138,13 @@
 <body>
 
     <div class="top-scroll-progress" id="topScrollProgress" aria-hidden="true"></div>
+    <div class="bg-grid-overlay" aria-hidden="true"></div>
     <canvas id="ambient-sky-canvas" aria-hidden="true"></canvas>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
     <!-- Navbar -->
-    <nav>
+    <nav aria-label="Primary Navigation">
         <a href="#" class="nav-brand">
             Rajneesh <span>Chaubey</span>
             <span class="mono-tag">IT'27</span>
@@ -1019,7 +1158,12 @@
             <li><a href="#stats">Coding Stats</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
-        <a href="mailto:rajneeshchaubey360@gmail.com" class="nav-btn"><i class="fas fa-paper-plane"></i> Get in Touch</a>
+        <div class="nav-actions">
+            <button class="nav-icon-btn" id="themeToggle" type="button" aria-label="Toggle dark and light theme" aria-pressed="false" title="Toggle theme">
+                <i class="fas fa-sun" id="themeIcon" aria-hidden="true"></i>
+            </button>
+            <a href="mailto:rajneeshchaubey360@gmail.com" class="nav-btn"><i class="fas fa-paper-plane" aria-hidden="true"></i> Get in Touch</a>
+        </div>
     </nav>
 
     <!-- Hero Section -->
@@ -1187,9 +1331,9 @@
 
                 <ul class="project-desc-bullets" style="margin-bottom: 18px;">
                     <li>Developed, tested, and deployed mobile applications end-to-end, publishing builds to the Google Play Store and Apple App Store under the company’s developer accounts.</li>
-                    <li>Collaborated with the team on app architecture and feature development, <strong style="color: #fff;">improving screen load time by ~15%</strong> through optimized components and API calls.</li>
-                    <li>Handled QA before releases, <strong style="color: #fff;">reducing post-release bugs by ~20%</strong> through testing on real devices.</li>
-                    <li>Contributed to <strong style="color: #fff;">3+ features</strong> shipped on schedule.</li>
+                    <li>Collaborated with the team on app architecture and feature development, <strong style="color: var(--heading-color);">improving screen load time by ~15%</strong> through optimized components and API calls.</li>
+                    <li>Handled QA before releases, <strong style="color: var(--heading-color);">reducing post-release bugs by ~20%</strong> through testing on real devices.</li>
+                    <li>Contributed to <strong style="color: var(--heading-color);">3+ features</strong> shipped on schedule.</li>
                 </ul>
 
                 <div class="project-tech-tags" style="margin-bottom: 0;">
@@ -1763,7 +1907,96 @@
             requestAnimationFrame(step);
         }
 
+        // Dark / Light Theme Toggle
+        function setTheme(theme) {
+            const root = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const btn = document.getElementById('themeToggle');
+            if (theme === 'light') {
+                root.setAttribute('data-theme', 'light');
+                if (icon) icon.className = 'fas fa-moon';
+                if (btn) btn.setAttribute('aria-pressed', 'true');
+            } else {
+                root.removeAttribute('data-theme');
+                if (icon) icon.className = 'fas fa-sun';
+                if (btn) btn.setAttribute('aria-pressed', 'false');
+            }
+            try {
+                localStorage.setItem('portfolio-theme', theme);
+            } catch (_) {}
+        }
+
+        function initThemeToggle() {
+            let saved = 'dark';
+            try {
+                saved = localStorage.getItem('portfolio-theme') || 'dark';
+            } catch (_) {}
+            setTheme(saved);
+
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                    setTheme(isLight ? 'dark' : 'light');
+                });
+            }
+        }
+
+        // Custom Desktop Cursor (automatically skipped on touch devices / reduced motion)
+        function initCustomCursor() {
+            const canUseFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!canUseFinePointer || reducedMotion) return;
+
+            const dot = document.getElementById('cursorDot');
+            const ring = document.getElementById('cursorRing');
+            if (!dot || !ring) return;
+
+            let targetX = -100, targetY = -100;
+            let ringX = -100, ringY = -100;
+            let visible = false;
+
+            window.addEventListener('mousemove', (e) => {
+                targetX = e.clientX;
+                targetY = e.clientY;
+                dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+                if (!visible) {
+                    visible = true;
+                    dot.style.opacity = '1';
+                    ring.style.opacity = '1';
+                }
+            }, { passive: true });
+
+            document.addEventListener('mouseleave', () => {
+                visible = false;
+                dot.style.opacity = '0';
+                ring.style.opacity = '0';
+            });
+
+            const hoverSelector = 'a, button, .project-card, .experience-card, .skill-group, .pink-panther-walker, .filter-btn';
+            document.addEventListener('mouseover', (e) => {
+                if (e.target.closest(hoverSelector)) {
+                    ring.classList.add('is-hovering');
+                }
+            });
+            document.addEventListener('mouseout', (e) => {
+                if (e.target.closest(hoverSelector)) {
+                    ring.classList.remove('is-hovering');
+                }
+            });
+
+            function animateRing() {
+                ringX += (targetX - ringX) * 0.18;
+                ringY += (targetY - ringY) * 0.18;
+                ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+                requestAnimationFrame(animateRing);
+            }
+            requestAnimationFrame(animateRing);
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            initThemeToggle();
+            initCustomCursor();
             type();
             updateScrollUI();
             initInteractiveCardsAndReveal();
@@ -1890,7 +2123,9 @@
 
                     ctx.beginPath();
                     ctx.arc(s.x, drawY, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+                    const isLightMode = document.documentElement.getAttribute('data-theme') === 'light';
+                    const starRgb = isLightMode ? '2, 132, 199' : '226, 232, 240';
+                    ctx.fillStyle = `rgba(${starRgb}, ${(isLightMode ? a * 0.9 : a).toFixed(3)})`;
                     ctx.fill();
 
                     renderedStars.push({ x: s.x, y: drawY, r: s.r });
