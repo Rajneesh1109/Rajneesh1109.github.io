@@ -640,6 +640,112 @@
             transition: all 0.35s ease;
         }
 
+        .project-card--featured {
+            grid-column: 1 / -1;
+        }
+
+        /* Smart Farming AI Animated Pipeline */
+        .pipeline-box {
+            margin: 18px 0 22px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: var(--bg-pill);
+            border: 1px solid var(--border);
+        }
+
+        .pipeline-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .pipeline-replay-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+
+        .pipeline-replay-btn:hover,
+        .pipeline-replay-btn:focus-visible {
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.12);
+            outline: none;
+        }
+
+        .pipeline-flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pipeline-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            opacity: 0.4;
+            transform: translateY(6px) scale(0.96);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .pipeline-step i {
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .pipeline-step.is-active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            color: var(--heading-color);
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
+        }
+
+        .pipeline-step.is-active i {
+            color: var(--primary);
+        }
+
+        .pipeline-arrow {
+            color: var(--text-muted);
+            font-size: 12px;
+            opacity: 0.28;
+            transform: translateX(-3px);
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-arrow.is-active {
+            opacity: 1;
+            color: var(--primary);
+            transform: translateX(0);
+        }
+
         .project-card::before {
             content: '';
             position: absolute;
@@ -1809,7 +1915,7 @@
 
         <div class="projects-grid">
             <!-- Project 1: Smart Farming AI -->
-            <div class="project-card" data-cat="ai fullstack">
+            <div class="project-card project-card--featured" data-cat="ai fullstack">
                 <div>
                     <div class="project-top-row">
                         <span class="tech-badge">Multimodal AI &amp; Patent</span>
@@ -1821,6 +1927,30 @@
                         <li>Implemented Grad-CAM visual heatmaps for explainable leaf lesion localization and coupled diagnosis with a FAISS + GPT RAG module for citation-grounded organic and chemical treatment plans.</li>
                         <li>Served via FastAPI endpoints across Web, a Kotlin Android app, and a Twilio WhatsApp bot; submitted for patent filing at ABES Engineering College.</li>
                     </ul>
+
+                    <!-- Animated 6-Stage Pipeline Diagram -->
+                    <div class="pipeline-box" id="smartFarmingPipeline" role="region" aria-label="Smart Farming AI diagnostic pipeline">
+                        <div class="pipeline-header">
+                            <span><i class="fas fa-project-diagram" style="color: var(--primary); margin-right: 6px;" aria-hidden="true"></i> End-to-End Gated AI Pipeline</span>
+                            <button type="button" class="pipeline-replay-btn" id="replayPipelineBtn" aria-label="Replay pipeline animation">
+                                <i class="fas fa-redo-alt" aria-hidden="true"></i> Replay
+                            </button>
+                        </div>
+                        <div class="pipeline-flow">
+                            <div class="pipeline-step" data-step="0"><i class="fas fa-image" aria-hidden="true"></i><span>Input Image</span></div>
+                            <span class="pipeline-arrow" data-arrow="0" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="pipeline-step" data-step="1"><i class="fas fa-filter" aria-hidden="true"></i><span>MobileNet OOD Filter</span></div>
+                            <span class="pipeline-arrow" data-arrow="1" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="pipeline-step" data-step="2"><i class="fas fa-brain" aria-hidden="true"></i><span>ViT-B/16</span></div>
+                            <span class="pipeline-arrow" data-arrow="2" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="pipeline-step" data-step="3"><i class="fas fa-fire" aria-hidden="true"></i><span>Grad-CAM</span></div>
+                            <span class="pipeline-arrow" data-arrow="3" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="pipeline-step" data-step="4"><i class="fas fa-database" aria-hidden="true"></i><span>FAISS+GPT RAG</span></div>
+                            <span class="pipeline-arrow" data-arrow="4" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+                            <div class="pipeline-step" data-step="5"><i class="fas fa-notes-medical" aria-hidden="true"></i><span>Treatment Plan</span></div>
+                        </div>
+                    </div>
+
                     <div class="project-tech-tags">
                         <span class="tech-badge">PyTorch (ViT-B/16)</span>
                         <span class="tech-badge">Grad-CAM</span>
@@ -2839,11 +2969,73 @@
             }
         }
 
+        // Smart Farming AI Animated Pipeline Diagram
+        function initSmartFarmingPipeline() {
+            const box = document.getElementById('smartFarmingPipeline');
+            const replayBtn = document.getElementById('replayPipelineBtn');
+            if (!box) return;
+
+            const steps = Array.from(box.querySelectorAll('.pipeline-step'));
+            const arrows = Array.from(box.querySelectorAll('.pipeline-arrow'));
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let timers = [];
+
+            function clearTimers() {
+                timers.forEach(t => clearTimeout(t));
+                timers = [];
+            }
+
+            function runAnimation() {
+                clearTimers();
+                if (reducedMotion) {
+                    steps.forEach(s => s.classList.add('is-active'));
+                    arrows.forEach(a => a.classList.add('is-active'));
+                    return;
+                }
+
+                steps.forEach(s => s.classList.remove('is-active'));
+                arrows.forEach(a => a.classList.remove('is-active'));
+
+                steps.forEach((step, idx) => {
+                    const t = setTimeout(() => {
+                        step.classList.add('is-active');
+                        if (arrows[idx]) {
+                            const ta = setTimeout(() => arrows[idx].classList.add('is-active'), 110);
+                            timers.push(ta);
+                        }
+                    }, idx * 240);
+                    timers.push(t);
+                });
+            }
+
+            if (reducedMotion || !('IntersectionObserver' in window)) {
+                runAnimation();
+            } else {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            runAnimation();
+                            observer.unobserve(box);
+                        }
+                    });
+                }, { threshold: 0.35 });
+                observer.observe(box);
+            }
+
+            if (replayBtn) {
+                replayBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    runAnimation();
+                });
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initThemeToggle();
             initBootLoader();
             initHeroTerminal();
             initCommandPalette();
+            initSmartFarmingPipeline();
             initCustomCursor();
             type();
             updateScrollUI();
